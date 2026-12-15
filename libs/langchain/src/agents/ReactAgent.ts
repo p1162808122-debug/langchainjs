@@ -50,6 +50,7 @@ import { AfterModelNode } from "./nodes/AfterModelNode.js";
 import { AfterAgentNode } from "./nodes/AfterAgentNode.js";
 import {
   initializeMiddlewareStates,
+  getCurrentToolResultIds,
   parseJumpToTarget,
 } from "./nodes/utils.js";
 import {
@@ -952,10 +953,10 @@ export class ReactAgent<
       }
 
       // check if there are pending tool calls
-      const toolMessages = messages.filter(ToolMessage.isInstance);
+      const toolResultIds = getCurrentToolResultIds(messages);
       const lastAiMessage = messages.filter(AIMessage.isInstance).at(-1);
       const pendingToolCalls = lastAiMessage?.tool_calls?.filter(
-        (call) => !toolMessages.some((m) => m.tool_call_id === call.id)
+        (call) => call.id == null || !toolResultIds.has(call.id)
       );
       if (pendingToolCalls && pendingToolCalls.length > 0) {
         /**

@@ -1,6 +1,10 @@
 /* oxlint-disable @typescript-eslint/no-explicit-any */
 import { z } from "zod/v4";
-import { type BaseMessage } from "@langchain/core/messages";
+import {
+  AIMessage,
+  ToolMessage,
+  type BaseMessage,
+} from "@langchain/core/messages";
 import {
   getInteropZodObjectShape,
   interopSafeParseAsync,
@@ -15,6 +19,20 @@ import { END, StateSchema, ReducedValue } from "@langchain/langgraph";
 
 import type { JumpTo } from "../types.js";
 import type { AnyAgentMiddleware } from "../middleware/types.js";
+
+/**
+ * Collect results belonging to the latest assistant turn. Call IDs can be
+ * reused by a model on a later turn.
+ */
+export function getCurrentToolResultIds(messages: BaseMessage[]): Set<string> {
+  const ids = new Set<string>();
+  for (let i = messages.length - 1; i >= 0; i -= 1) {
+    const message = messages[i];
+    if (AIMessage.isInstance(message)) break;
+    if (ToolMessage.isInstance(message)) ids.add(message.tool_call_id);
+  }
+  return ids;
+}
 
 /**
  * Helper function to initialize middleware state defaults.

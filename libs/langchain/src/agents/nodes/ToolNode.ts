@@ -21,6 +21,7 @@ import {
 
 import { RunnableCallable } from "../RunnableCallable.js";
 import { mergeAbortSignals } from "./utils.js";
+import { getCurrentToolResultIds } from "./utils.js";
 import { MiddlewareError, ToolInvocationError } from "../errors.js";
 import type {
   WrapToolCallHook,
@@ -515,11 +516,7 @@ export class ToolNode<
         );
       }
 
-      const toolMessageIds: Set<string> = new Set(
-        messages
-          .filter((msg) => msg.getType() === "tool")
-          .map((msg) => (msg as ToolMessage).tool_call_id)
-      );
+      const toolMessageIds = getCurrentToolResultIds(messages);
 
       let aiMessage: AIMessage | undefined;
       for (let i = messages.length - 1; i >= 0; i -= 1) {
